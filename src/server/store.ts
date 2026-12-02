@@ -175,7 +175,8 @@ export function listReports(): Promise<ReportSummary[]> {
 /** Loads full report records that include collected client lead details (newest first). */
 export async function listLeadReports(): Promise<AuditReport[]> {
 	const summaries = await listReports()
-	const reports = await Promise.all(summaries.map((s) => getReport(s.id)))
+	const leadSummaries = summaries.filter((s) => Boolean(s.client))
+	const reports = await Promise.all(leadSummaries.map((s) => getReport(s.id)))
 
 	return reports.filter((r): r is AuditReport => Boolean(r?.client))
 }
@@ -277,8 +278,21 @@ export async function deleteMonitor(id: string): Promise<boolean> {
 	return found
 }
 
+const settingsCache = processWide('settings-cache', () => ({
+	value: null as Settings | null,
+	expiresAt: 0
+}))
+
 export async function getSettings(): Promise<Settings> {
-	return mergeSettings(DEFAULT_SETTINGS, await readJson<unknown>(settingsFile, {}))
+	const now = Date.now()
+	if (process.env.NODE_ENV !== 'test' && settingsCache.value && settingsCache.expiresAt > now) {
+		return settingsCache.value
+	}
+	const value = mergeSettings(DEFAULT_SETTINGS, await readJson<unknown>(settingsFile, {}))
+	settingsCache.value = value
+	settingsCache.expiresAt = now + 5_000
+
+	return value
 }
 
 export function updateSettings(patch: unknown): Promise<Settings> {
@@ -286,6 +300,8 @@ export function updateSettings(patch: unknown): Promise<Settings> {
 		const current = mergeSettings(DEFAULT_SETTINGS, await loadJson<unknown>(settingsFile, {}))
 		const next = mergeSettings(current, patch)
 		await writeJson(settingsFile, next)
+		settingsCache.value = next
+		settingsCache.expiresAt = Date.now() + 5_000
 
 		return next
 	})
