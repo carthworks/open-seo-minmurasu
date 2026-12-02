@@ -1,29 +1,52 @@
+# Dependencies & build artifacts
 node_modules/
+.pnpm-store/
 .next/
 out/
-*.log
-.DS_Store
-Thumbs.db
-.vscode/*
-!.vscode/extensions.json
+dist/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Environment & secrets (keep .env.example tracked)
 .env
 .env.local
 .env*.local
+!.env.example
+*.pem
+*.key
 
 # Reports, crawls, and temporary files written by the app
 data/*
 !data/.gitkeep
 !data/settings.json
+!data/opensearch.json
+.opensearch
 
-# Scratch notes and documentation
+# Scratch notes, backups, and patches
 open-seo.md
+*.md 
 plan.md
 *.tmp
+*.bak
 *.patch
+*- Copy.*
 
-# Local tooling and deployment metadata
+# Local AI tooling and deployment metadata
 .vercel/
 .agents/
+.claude/
+.cursor/
