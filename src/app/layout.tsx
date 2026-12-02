@@ -45,6 +45,10 @@ export async function generateMetadata(): Promise<Metadata> {
 		openGraph: {
 			siteName: settings.brandName,
 			images: [{ url: '/brand/min-murasu-banner.jpg', width: 1024, height: 537 }]
+		},
+		icons: {
+			icon: '/icon.svg',
+			apple: '/brand/min-murasu-logo.png'
 		}
 	}
 }

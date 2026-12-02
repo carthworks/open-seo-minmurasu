@@ -175,16 +175,22 @@ const LeadsScreen = (props: LeadsScreenProps) => {
 				title="Captured Leads"
 				description={`${leads.length} client ${leads.length === 1 ? 'lead' : 'leads'} captured from the audit intake form.`}
 				actions={
-					leads.length > 0 && (
-						<button
-							type="button"
-							className="button button--small"
-							onClick={handleExportCsv}
-						>
-							<Icon name="download" size={14} />
-							Export CSV ({sorted.length})
-						</button>
-					)
+					<div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+						<Link className="button button--small" href="/newsletter-preview">
+							<Icon name="mail" size={14} />
+							Preview Email
+						</Link>
+						{leads.length > 0 && (
+							<button
+								type="button"
+								className="button button--small"
+								onClick={handleExportCsv}
+							>
+								<Icon name="download" size={14} />
+								Export CSV ({sorted.length})
+							</button>
+						)}
+					</div>
 				}
 			/>
 

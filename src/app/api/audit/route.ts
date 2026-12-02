@@ -1,5 +1,6 @@
 import { AuditError, runAudit } from '@server/audit'
 import { clientIp, takeRateLimit, withSlot } from '@server/limits'
+import { sendLeadNewsletter } from '@server/notify/lead-newsletter'
 import { pagespeedConfig } from '@server/settings'
 import { getSettings, saveReport } from '@server/store'
 import { jsonError, streamEvents } from '@server/stream'
@@ -68,6 +69,11 @@ export async function POST(request: Request): Promise<Response> {
 				client
 			})
 			await saveReport(report)
+			if (report.client?.email) {
+				sendLeadNewsletter(report, settings).catch((err) => {
+					console.error('[newsletter] Failed to send lead email:', (err as Error).message)
+				})
+			}
 
 			return report
 		})

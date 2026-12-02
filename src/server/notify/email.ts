@@ -51,3 +51,23 @@ export async function sendEmail(to: string[], message: AlertMessage): Promise<vo
 		html: toHtml(message)
 	})
 }
+
+/** Sends a custom HTML + plain-text email through the configured SMTP server. */
+export async function sendRawEmail(options: {
+	to: string
+	replyTo?: string
+	subject: string
+	text: string
+	html: string
+}): Promise<void> {
+	const url = process.env.SMTP_URL
+	if (!url) throw new Error("SMTP_URL isn't set, so OpenSEO can't send email.")
+	await transporter(url).sendMail({
+		from: sender(url),
+		to: options.to,
+		replyTo: options.replyTo,
+		subject: options.subject,
+		text: options.text,
+		html: options.html
+	})
+}
