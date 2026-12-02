@@ -32,6 +32,7 @@ function isPublic(request: NextRequest): boolean {
 	if (
 		pathname === '/api/audit' ||
 		pathname === '/api/preview' ||
+		pathname === '/api/sitemap' ||
 		pathname === '/api/llm-visibility' ||
 		pathname === '/api/auth/login' ||
 		pathname === '/api/auth/logout'

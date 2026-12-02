@@ -5,6 +5,8 @@ export interface AppShellProps {
 	children: ReactNode
 	brandName: string
 	brandLogo?: string
+	isAdmin?: boolean
+	hasAdminPassword?: boolean
 }
 
 export interface NavEntry {
@@ -15,5 +17,6 @@ export interface NavEntry {
 
 export interface NavGroup {
 	title: string
+	adminOnly?: boolean
 	items: NavEntry[]
 }

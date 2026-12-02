@@ -107,14 +107,6 @@ const HomeScreen = (props: HomeScreenProps) => {
 						</div>
 						<span className="home-feature-arrow" aria-hidden="true">→</span>
 					</Link>
-					<Link href="/sitemap" className="home-feature-card">
-						<span className="home-feature-icon" aria-hidden="true">🗺️</span>
-						<div>
-							<h3>XML Sitemap Explorer</h3>
-							<p>Discover indexed URLs, inspect priorities and change frequencies, and launch instant targeted audits.</p>
-						</div>
-						<span className="home-feature-arrow" aria-hidden="true">→</span>
-					</Link>
 				</div>
 			</section>
 
@@ -139,7 +131,7 @@ const HomeScreen = (props: HomeScreenProps) => {
 				</ul>
 			</section>
 
-			<LinkIntelligence recentReports={recent} />
+			{recent.length > 0 && <LinkIntelligence recentReports={recent} />}
 
 			{recent.length > 0 && (
 				<section className="home-section" aria-labelledby="recent-title">

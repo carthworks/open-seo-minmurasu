@@ -1,9 +1,11 @@
 'use client'
 
-import { memo, useState } from 'react'
+import { memo, useState, type SubmitEvent } from 'react'
 import Link from 'next/link'
 import { Icon } from '@web/components/icon'
 import { PageHeader } from '@web/components/page-header'
+import { ToastContainer, useToast } from '@web/components/toast'
+import { playClick, playError, playSuccess } from '@web/lib/sound'
 import type { SitemapScreenProps, SitemapUrlEntry } from './sitemap-screen.types'
 
 const DEMO_URLS: SitemapUrlEntry[] = [
@@ -41,19 +43,39 @@ const DEMO_URLS: SitemapUrlEntry[] = [
 
 const SitemapScreen = (_props: SitemapScreenProps) => {
 	const [sitemapUrl, setSitemapUrl] = useState('https://www.minmurasu.digital/sitemap.xml')
-	const [urls] = useState<SitemapUrlEntry[]>(DEMO_URLS)
+	const [urls, setUrls] = useState<SitemapUrlEntry[]>(DEMO_URLS)
 	const [loading, setLoading] = useState(false)
+	const [error, setError] = useState<string | null>(null)
 	const [searchFilter, setSearchFilter] = useState('')
+	const { toasts, push, dismiss } = useToast()
 
-	const handleExplore = async (e: React.FormEvent) => {
+	const handleExplore = async (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
-		if (!sitemapUrl) return
+		if (!sitemapUrl.trim() || loading) return
 		setLoading(true)
+		setError(null)
+		playClick()
 
 		try {
-			await fetch(`/api/audit?probe=${encodeURIComponent(sitemapUrl)}`)
-			setLoading(false)
+			const res = await fetch('/api/sitemap', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ url: sitemapUrl.trim() })
+			})
+			const data = (await res.json()) as { urls?: SitemapUrlEntry[]; error?: string }
+			if (!res.ok) {
+				playError()
+				setError(data.error || 'Could not inspect that sitemap.')
+			} else {
+				const found = data.urls ?? []
+				setUrls(found)
+				playSuccess()
+				push(`Loaded ${found.length} URL${found.length === 1 ? '' : 's'} from sitemap.`)
+			}
 		} catch {
+			playError()
+			setError('Network error while inspecting sitemap.')
+		} finally {
 			setLoading(false)
 		}
 	}
@@ -91,6 +113,15 @@ const SitemapScreen = (_props: SitemapScreenProps) => {
 					</button>
 				</form>
 			</div>
+
+			{error && !loading && (
+				<p className="callout callout--error" role="alert">
+					<Icon name="alert" size={16} />
+					{error}
+				</p>
+			)}
+
+			<ToastContainer toasts={toasts} onDismiss={dismiss} />
 
 			{/* Results Panel */}
 			<div className="sitemap-results-card">

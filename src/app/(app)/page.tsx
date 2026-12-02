@@ -1,8 +1,10 @@
+import { getAdminState } from '@server/auth'
 import { getSettings, listReports } from '@server/store'
 import { HomeScreen } from '@web/screens/home-screen'
 
 const HomePage = async () => {
-	const [reports, settings] = await Promise.all([listReports(), getSettings()])
+	const [admin, settings] = await Promise.all([getAdminState(), getSettings()])
+	const reports = admin.isAdmin ? await listReports() : []
 
 	return (
 		<HomeScreen

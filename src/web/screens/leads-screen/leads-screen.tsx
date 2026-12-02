@@ -1,13 +1,14 @@
 'use client'
 
-import { memo, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { EmptyState } from '@web/components/empty-state'
 import { Icon } from '@web/components/icon'
 import { Input } from '@web/components/input'
 import { PageHeader } from '@web/components/page-header'
 import { ToastContainer, useToast } from '@web/components/toast'
-import { playSuccess } from '@web/lib/sound'
+import { playClick, playError, playSuccess } from '@web/lib/sound'
 import { relativeTime } from '@web/lib/time'
 import type { AuditDeliveryChannel } from '@shared/types'
 import type { LeadSortKey, LeadsScreenProps, SortDir } from './leads-screen.types'
@@ -32,7 +33,9 @@ function csvCell(value: string | number | undefined): string {
 
 /** Hidden sales & marketing DataGrid of all submitted client audit leads with sorting, filters, and pagination. */
 const LeadsScreen = (props: LeadsScreenProps) => {
-	const { leads, now } = props
+	const { leads: initialLeads, now } = props
+	const router = useRouter()
+	const [leads, setLeads] = useState(initialLeads)
 	const [query, setQuery] = useState('')
 	const [priorityFilter, setPriorityFilter] = useState('all')
 	const [channelFilter, setChannelFilter] = useState<'all' | AuditDeliveryChannel>('all')
@@ -40,7 +43,34 @@ const LeadsScreen = (props: LeadsScreenProps) => {
 	const [sortDir, setSortDir] = useState<SortDir>('desc')
 	const [pageSize, setPageSize] = useState(10)
 	const [page, setPage] = useState(1)
+	const [selected, setSelected] = useState<Set<string>>(() => new Set())
+	const [contacted, setContacted] = useState<Set<string>>(() => new Set())
+	const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+	const [confirmBulkDelete, setConfirmBulkDelete] = useState(false)
+	const [deleting, setDeleting] = useState(false)
 	const { toasts, push, dismiss } = useToast()
+
+	useEffect(() => {
+		setLeads(initialLeads)
+	}, [initialLeads])
+
+	useEffect(() => {
+		try {
+			const raw = window.localStorage.getItem('openseo_contacted_leads')
+			if (raw) setContacted(new Set(JSON.parse(raw) as string[]))
+		} catch {
+			// ignore storage errors
+		}
+	}, [])
+
+	const persistContacted = (next: Set<string>) => {
+		setContacted(next)
+		try {
+			window.localStorage.setItem('openseo_contacted_leads', JSON.stringify([...next]))
+		} catch {
+			// ignore storage errors
+		}
+	}
 
 	const priorities = useMemo(
 		() => [...new Set(leads.map((r) => r.client?.priority).filter((p): p is string => Boolean(p)))],
@@ -118,6 +148,92 @@ const LeadsScreen = (props: LeadsScreenProps) => {
 		setPriorityFilter('all')
 		setChannelFilter('all')
 		setPage(1)
+	}
+
+	const allPageSelected = paged.length > 0 && paged.every((r) => selected.has(r.id))
+
+	const toggleSelectAllPage = () => {
+		setSelected((prev) => {
+			const next = new Set(prev)
+			if (allPageSelected) paged.forEach((r) => next.delete(r.id))
+			else paged.forEach((r) => next.add(r.id))
+
+			return next
+		})
+	}
+
+	const toggleRow = (id: string) => {
+		setSelected((prev) => {
+			const next = new Set(prev)
+			if (next.has(id)) next.delete(id)
+			else next.add(id)
+
+			return next
+		})
+	}
+
+	const toggleContacted = (id: string) => {
+		const next = new Set(contacted)
+		if (next.has(id)) next.delete(id)
+		else next.add(id)
+		persistContacted(next)
+		playClick()
+	}
+
+	const markSelectedContacted = () => {
+		const next = new Set(contacted)
+		selected.forEach((id) => next.add(id))
+		persistContacted(next)
+		playSuccess()
+		push(`Marked ${selected.size} lead${selected.size === 1 ? '' : 's'} as contacted.`)
+	}
+
+	const deleteOne = async (id: string) => {
+		if (deleting) return
+		setDeleting(true)
+		try {
+			const res = await fetch(`/api/reports/${id}`, { method: 'DELETE' })
+			if (!res.ok) throw new Error('Delete failed')
+			setLeads((prev) => prev.filter((r) => r.id !== id))
+			setSelected((prev) => {
+				const next = new Set(prev)
+				next.delete(id)
+
+				return next
+			})
+			setConfirmDeleteId(null)
+			playSuccess()
+			push('Lead deleted.')
+			router.refresh()
+		} catch {
+			playError()
+			push('Could not delete lead.', 'fail')
+		} finally {
+			setDeleting(false)
+		}
+	}
+
+	const deleteSelected = async () => {
+		if (deleting || selected.size === 0) return
+		setDeleting(true)
+		const ids = [...selected]
+		try {
+			const results = await Promise.all(
+				ids.map((id) => fetch(`/api/reports/${id}`, { method: 'DELETE' }))
+			)
+			const okIds = new Set(ids.filter((_, i) => results[i]?.ok))
+			setLeads((prev) => prev.filter((r) => !okIds.has(r.id)))
+			setSelected(new Set())
+			setConfirmBulkDelete(false)
+			playSuccess()
+			push(`Deleted ${okIds.size} lead${okIds.size === 1 ? '' : 's'}.`)
+			router.refresh()
+		} catch {
+			playError()
+			push('Could not delete selected leads.', 'fail')
+		} finally {
+			setDeleting(false)
+		}
 	}
 
 	const handleExportCsv = () => {
@@ -302,13 +418,90 @@ const LeadsScreen = (props: LeadsScreenProps) => {
 				</EmptyState>
 			) : (
 				<div className="report-card" style={{ padding: '12px 14px' }}>
+					{selected.size > 0 && (
+						<div
+							style={{
+								display: 'flex',
+								flexWrap: 'wrap',
+								alignItems: 'center',
+								justifyContent: 'space-between',
+								gap: 10,
+								padding: '8px 12px',
+								marginBottom: 10,
+								borderRadius: 8,
+								background: 'var(--surface-2)',
+								border: '1px solid var(--line-strong)'
+							}}
+						>
+							<span className="mono" style={{ fontSize: 12.5, fontWeight: 600 }}>
+								{selected.size} selected
+							</span>
+							<div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+								<button
+									type="button"
+									className="button button--small"
+									onClick={markSelectedContacted}
+								>
+									Mark Contacted
+								</button>
+								{confirmBulkDelete ? (
+									<>
+										<button
+											type="button"
+											className="button button--small"
+											disabled={deleting}
+											onClick={deleteSelected}
+											style={{ color: 'var(--fail)', borderColor: 'var(--fail)' }}
+										>
+											{deleting ? 'Deleting…' : `Confirm Delete (${selected.size})`}
+										</button>
+										<button
+											type="button"
+											className="button button--small"
+											onClick={() => setConfirmBulkDelete(false)}
+										>
+											Cancel
+										</button>
+									</>
+								) : (
+									<button
+										type="button"
+										className="button button--small"
+										onClick={() => setConfirmBulkDelete(true)}
+										style={{ color: 'var(--fail)' }}
+									>
+										<Icon name="trash" size={13} />
+										Delete Selected
+									</button>
+								)}
+								<button
+									type="button"
+									className="button button--small"
+									onClick={() => {
+										setSelected(new Set())
+										setConfirmBulkDelete(false)
+									}}
+								>
+									Clear
+								</button>
+							</div>
+						</div>
+					)}
 					<table
 						className="detail-table"
 						style={{ width: '100%', tableLayout: 'fixed', fontSize: 12.5 }}
 					>
 						<thead>
 							<tr>
-								<th style={{ width: '21%' }}>
+								<th style={{ width: '4%', textAlign: 'center', padding: '8px 4px' }}>
+									<input
+										type="checkbox"
+										aria-label="Select all leads on this page"
+										checked={allPageSelected}
+										onChange={toggleSelectAllPage}
+									/>
+								</th>
+								<th style={{ width: '20%' }}>
 									<button
 										type="button"
 										onClick={() => toggleSort('fullName')}
@@ -325,8 +518,8 @@ const LeadsScreen = (props: LeadsScreenProps) => {
 										Date{sortArrow('createdAt')}
 									</button>
 								</th>
-								<th style={{ width: '23%' }}>Contact &amp; Delivery</th>
-								<th style={{ width: '17%' }}>
+								<th style={{ width: '22%' }}>Contact &amp; Delivery</th>
+								<th style={{ width: '16%' }}>
 									<button
 										type="button"
 										onClick={() => toggleSort('score')}
@@ -335,7 +528,7 @@ const LeadsScreen = (props: LeadsScreenProps) => {
 										Site &amp; Score{sortArrow('score')}
 									</button>
 								</th>
-								<th style={{ width: '24%' }}>
+								<th style={{ width: '21%' }}>
 									<button
 										type="button"
 										onClick={() => toggleSort('priority')}
@@ -344,12 +537,14 @@ const LeadsScreen = (props: LeadsScreenProps) => {
 										Priority &amp; Goal{sortArrow('priority')}
 									</button>
 								</th>
-								<th style={{ width: '15%' }}>Actions</th>
+								<th style={{ width: '17%' }}>Actions</th>
 							</tr>
 						</thead>
 						<tbody>
 							{paged.map((r) => {
 								const c = r.client!
+								const isChecked = selected.has(r.id)
+								const isContacted = contacted.has(r.id)
 								const waDigits = digitsOnly(c.phone)
 								const waText = encodeURIComponent(
 									`Hi ${c.fullName}, we prepared your Murasu Score audit for ${r.domain} (Score: ${r.score}/100, Grade ${r.grade}). Let's discuss your goals!`
@@ -362,9 +557,39 @@ const LeadsScreen = (props: LeadsScreenProps) => {
 								)
 
 								return (
-									<tr key={r.id}>
+									<tr
+										key={r.id}
+										style={isChecked ? { background: 'var(--hover)' } : undefined}
+									>
+										<td style={{ textAlign: 'center', padding: '8px 4px' }}>
+											<input
+												type="checkbox"
+												aria-label={`Select ${c.fullName}`}
+												checked={isChecked}
+												onChange={() => toggleRow(r.id)}
+											/>
+										</td>
 										<td style={{ padding: '8px 8px', wordBreak: 'break-word' }}>
-											<strong>{c.fullName}</strong>
+											<div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+												<strong>{c.fullName}</strong>
+												<button
+													type="button"
+													onClick={() => toggleContacted(r.id)}
+													title="Toggle contacted status"
+													style={{
+														border: '1px solid var(--line-strong)',
+														borderRadius: 999,
+														padding: '1px 7px',
+														fontSize: 10.5,
+														fontWeight: 600,
+														cursor: 'pointer',
+														background: isContacted ? 'var(--pass-soft)' : 'transparent',
+														color: isContacted ? 'var(--pass)' : 'var(--ink-3)'
+													}}
+												>
+													{isContacted ? '✓ Contacted' : 'New'}
+												</button>
+											</div>
 											{c.company && (
 												<div className="muted" style={{ fontSize: 12 }}>
 													{c.company}
@@ -449,6 +674,48 @@ const LeadsScreen = (props: LeadsScreenProps) => {
 												>
 													Report
 												</Link>
+												{confirmDeleteId === r.id ? (
+													<>
+														<button
+															type="button"
+															className="button button--small"
+															disabled={deleting}
+															onClick={() => deleteOne(r.id)}
+															style={{
+																height: 26,
+																padding: '0 8px',
+																fontSize: 11.5,
+																color: 'var(--fail)',
+																borderColor: 'var(--fail)'
+															}}
+														>
+															Confirm
+														</button>
+														<button
+															type="button"
+															className="button button--small"
+															onClick={() => setConfirmDeleteId(null)}
+															style={{ height: 26, padding: '0 8px', fontSize: 11.5 }}
+														>
+															Cancel
+														</button>
+													</>
+												) : (
+													<button
+														type="button"
+														className="button button--small"
+														aria-label={`Delete ${c.fullName}`}
+														onClick={() => setConfirmDeleteId(r.id)}
+														style={{
+															height: 26,
+															padding: '0 7px',
+															fontSize: 11.5,
+															color: 'var(--fail)'
+														}}
+													>
+														<Icon name="trash" size={12} />
+													</button>
+												)}
 											</div>
 										</td>
 									</tr>
