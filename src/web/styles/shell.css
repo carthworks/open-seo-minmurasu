@@ -548,6 +548,68 @@
 	background: var(--fail);
 }
 
+.metric-gauge {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	margin-top: 6px;
+}
+
+.metric-gauge-track {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	height: 6px;
+	border-radius: 999px;
+	overflow: visible;
+	gap: 1px;
+}
+
+.metric-gauge-seg {
+	height: 100%;
+	opacity: 0.85;
+}
+
+.metric-gauge-seg:first-child {
+	border-radius: 999px 0 0 999px;
+}
+
+.metric-gauge-seg:nth-child(3) {
+	border-radius: 0 999px 999px 0;
+}
+
+.metric-gauge-seg.is-pass {
+	background: #0cce6b;
+}
+
+.metric-gauge-seg.is-warn {
+	background: #ffa400;
+}
+
+.metric-gauge-seg.is-fail {
+	background: #ff4e42;
+}
+
+.metric-gauge-pin {
+	position: absolute;
+	top: 50%;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--surface);
+	border: 2.5px solid var(--ink);
+	transform: translate(-50%, -50%);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+.metric-gauge-ticks {
+	display: flex;
+	justify-content: space-evenly;
+	font-size: 10px;
+	color: var(--ink-3);
+	line-height: 1;
+}
+
 .trend-line {
 	position: relative;
 }

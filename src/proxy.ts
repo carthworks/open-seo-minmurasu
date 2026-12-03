@@ -20,6 +20,7 @@ const PUBLIC_PAGES = new Set([
 	'/help',
 	'/sitemap',
 	'/compare',
+	'/developers/api',
 	'/sitemap.xml',
 	'/robots.txt'
 ])

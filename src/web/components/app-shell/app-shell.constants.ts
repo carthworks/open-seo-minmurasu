@@ -17,7 +17,8 @@ export const NAV: NavGroup[] = [
 		items: [
 			{ href: '/tools', label: 'SEO Utilities', icon: 'tools' },
 			{ href: '/checklist', label: 'SEO Checklist', icon: 'checklist' },
-			{ href: '/sitemap', label: 'Sitemap', icon: 'sitemap' }
+			{ href: '/sitemap', label: 'Sitemap', icon: 'sitemap' },
+			{ href: '/developers/api', label: 'API Reference', icon: 'code' }
 		]
 	},
 	{

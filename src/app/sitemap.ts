@@ -12,6 +12,7 @@ const PUBLIC_PATHS = [
 	'/preview',
 	'/tools',
 	'/checklist',
+	'/developers/api',
 	'/services',
 	'/contact',
 	'/about',
