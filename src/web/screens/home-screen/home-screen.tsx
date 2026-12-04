@@ -40,8 +40,23 @@ const HomeScreen = (props: HomeScreenProps) => {
 						areas — technical SEO, speed, security, AI search, analytics, and CRO &amp;
 						lead capture.
 					</p>
+					<a href="#checks-title" className="home-hero-spotlight">
+						<div className="home-hero-spotlight-badge" aria-hidden="true">
+							<span className="home-hero-spotlight-num mono">95</span>
+							<span className="home-hero-spotlight-unit">CHECKS</span>
+						</div>
+						<div className="home-hero-spotlight-body">
+							<div className="home-hero-spotlight-title">
+								Comprehensive 12-Area Audits
+							</div>
+							<p>
+								95 automated diagnostic checks evaluated in seconds, weighted
+								into one unified grade.
+							</p>
+						</div>
+					</a>
 					<div className="home-hero-pills">
-						<span className="chip">12 Areas · 95 Checks</span>
+						<span className="chip">Instant Scoring</span>
 						<span className="chip">Branded PDF Export</span>
 						<span className="chip">AI &amp; CRO Ready</span>
 					</div>

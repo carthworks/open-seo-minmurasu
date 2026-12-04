@@ -64,6 +64,80 @@
 	animation: homeFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
 }
 
+.home-hero-spotlight {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	max-width: 500px;
+	padding: 12px 16px;
+	border-radius: 14px;
+	border: 1px solid color-mix(in oklab, var(--accent) 40%, var(--line-strong));
+	background: linear-gradient(
+		135deg,
+		var(--surface) 0%,
+		color-mix(in oklab, var(--accent) 7%, var(--surface-2)) 100%
+	);
+	box-shadow:
+		0 8px 24px -12px rgb(11 18 32 / 0.14),
+		0 0 0 1px color-mix(in oklab, var(--accent) 12%, transparent);
+	color: inherit;
+	text-decoration: none;
+	text-align: left;
+	transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+	animation: homeFadeUp 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.home-hero-spotlight:hover {
+	transform: translateY(-2px);
+	border-color: var(--accent);
+	box-shadow:
+		0 12px 28px -10px rgb(11 18 32 / 0.18),
+		0 0 0 1px var(--accent-soft);
+}
+
+.home-hero-spotlight-badge {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 56px;
+	height: 56px;
+	border-radius: 12px;
+	background: var(--accent);
+	color: var(--on-accent);
+	box-shadow: 0 6px 14px -4px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+.home-hero-spotlight-num {
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.03em;
+}
+
+.home-hero-spotlight-unit {
+	margin-top: 3px;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	opacity: 0.92;
+}
+
+.home-hero-spotlight-title {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--ink);
+	letter-spacing: -0.01em;
+}
+
+.home-hero-spotlight-body p {
+	margin-top: 2px;
+	color: var(--ink-2);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
 @media (max-width: 960px) {
 	.home-hero {
 		grid-template-columns: 1fr;
