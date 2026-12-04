@@ -83,6 +83,7 @@ const AuditForm = (props: AuditFormProps) => {
 
 	return (
 		<form
+			id="audit-form"
 			className={`lead-audit-card${running ? ' is-running' : ''}`}
 			onSubmit={handleSubmit}
 			noValidate

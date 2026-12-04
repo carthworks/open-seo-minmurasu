@@ -14,6 +14,7 @@ const PUBLIC_PATHS = [
 	'/checklist',
 	'/developers/api',
 	'/services',
+	'/pricing',
 	'/contact',
 	'/about',
 	'/help'

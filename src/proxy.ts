@@ -15,6 +15,7 @@ const PUBLIC_PAGES = new Set([
 	'/tools',
 	'/checklist',
 	'/services',
+	'/pricing',
 	'/contact',
 	'/about',
 	'/help',

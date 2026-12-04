@@ -25,6 +25,7 @@ export const NAV: NavGroup[] = [
 		title: 'Agency',
 		items: [
 			{ href: '/services', label: 'Services', icon: 'sparkline' },
+			{ href: '/pricing', label: 'Pricing', icon: 'trust' },
 			{ href: '/contact', label: 'Contact', icon: 'mail' },
 			{ href: '/about', label: 'About us', icon: 'info' },
 			{ href: '/help', label: 'Help & How-to', icon: 'info' }

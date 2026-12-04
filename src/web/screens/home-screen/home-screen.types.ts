@@ -6,4 +6,6 @@ export interface HomeScreenProps {
 	now: number
 	pagespeedEnabled: boolean
 	brandName?: string
+	/** The number the pricing section's WhatsApp buttons go to. */
+	contactPhone?: string
 }

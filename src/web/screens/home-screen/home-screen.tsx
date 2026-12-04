@@ -1,4 +1,5 @@
 import { CATEGORIES } from '@shared/grades'
+import { BusinessPlans } from '@web/components/business-plans'
 import { CategoryTile } from '@web/components/category-tile'
 import Link from 'next/link'
 import { memo } from 'react'
@@ -8,7 +9,13 @@ import { RecentAudits } from './components/recent-audits'
 import type { HomeScreenProps } from './home-screen.types'
 
 const HomeScreen = (props: HomeScreenProps) => {
-	const { recent, now, pagespeedEnabled, brandName = 'MIN MURASU' } = props
+	const {
+		recent,
+		now,
+		pagespeedEnabled,
+		brandName = 'MIN MURASU',
+		contactPhone = '9486772206'
+	} = props
 
 	return (
 		<div className="home">
@@ -144,6 +151,25 @@ const HomeScreen = (props: HomeScreenProps) => {
 						</li>
 					))}
 				</ul>
+			</section>
+
+			<section className="home-section" aria-labelledby="plans-title">
+				<div className="home-section-head home-section-head--row">
+					<div>
+						<h2 id="plans-title">Start free. Go as deep as you need.</h2>
+						<p className="muted">
+							The Murasu Score is free forever. When you want expert help, choose how far
+							you&apos;d like us to take it.
+						</p>
+					</div>
+					<Link className="button button--quiet button--small" href="/pricing">
+						See full plan details →
+					</Link>
+				</div>
+				<BusinessPlans contactPhone={contactPhone} />
+				<p className="pricing-agency-link">
+					Agency or freelancer? <Link href="/pricing?for=agencies">See scan credits →</Link>
+				</p>
 			</section>
 
 			{recent.length > 0 && <LinkIntelligence recentReports={recent} />}

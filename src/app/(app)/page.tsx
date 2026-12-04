@@ -12,6 +12,7 @@ const HomePage = async () => {
 			now={Date.now()}
 			pagespeedEnabled={settings.pagespeedEnabled}
 			brandName={settings.brandName}
+			contactPhone={settings.contactPhone}
 		/>
 	)
 }
