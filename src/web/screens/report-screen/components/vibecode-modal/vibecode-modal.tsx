@@ -42,7 +42,11 @@ const VibecodeModal = (props: VibecodeModalProps) => {
 						<h2>AI Code Fix Prompt</h2>
 						<p className="muted">
 							Feed this readymade prompt directly into Cursor, Claude, v0, Lovable, or Antigravity
-							to fix all detected issues across your codebase.
+							to fix all detected issues across your codebase. Want only some issues, or a
+							prompt for WordPress or Shopify?{' '}
+							<a href={`/report/${report.id}/prompt`} className="vibecode-customise-link">
+								Customise the prompt →
+							</a>
 						</p>
 					</div>
 					<button
@@ -87,6 +91,10 @@ const VibecodeModal = (props: VibecodeModalProps) => {
 						<button type="button" className="button button--quiet" onClick={onClose}>
 							Close
 						</button>
+						<a href={`/report/${report.id}/prompt`} className="button">
+							<Icon name="settings" size={15} />
+							<span>Customise</span>
+						</a>
 						<button
 							type="button"
 							className="button button--primary"

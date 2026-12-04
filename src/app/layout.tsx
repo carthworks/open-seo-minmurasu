@@ -19,6 +19,7 @@ import '@web/styles/report.css'
 import '@web/styles/screens.css'
 import '@web/styles/share.css'
 import '@web/styles/shell.css'
+import '@web/styles/vibecode.css'
 
 export const dynamic = 'force-dynamic'
 

@@ -1,0 +1,446 @@
+/* ── VibeCode prompt builder (/report/[id]/prompt) ───────────────────────── */
+
+.vibecode-customise-link {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+.vb-page {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	max-width: 1320px;
+	margin: 0 auto;
+	padding: 14px;
+}
+
+.vb-top-bar {
+	position: sticky;
+	top: 12px;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	min-height: 56px;
+	padding: 8px 10px 8px 16px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-lg);
+	background: color-mix(in oklab, var(--surface) 92%, transparent);
+	backdrop-filter: blur(10px);
+	box-shadow: var(--shadow-panel);
+}
+
+.vb-back-icon {
+	transform: rotate(180deg);
+}
+
+.vb-hero {
+	padding: 8px 4px 0;
+}
+
+.vb-hero h1 {
+	font-family: var(--font-display);
+	font-size: clamp(26px, 3vw, 34px);
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+.vb-hero p {
+	margin-top: 6px;
+	max-width: 760px;
+	font-size: 14.5px;
+	line-height: 1.55;
+}
+
+.vb-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	gap: 18px;
+	align-items: start;
+}
+
+.vb-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	min-width: 0;
+}
+
+.vb-card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+	box-shadow: var(--shadow-card);
+}
+
+.vb-card-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.vb-card h2,
+.vb-preview h2 {
+	font-family: var(--font-display);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.vb-card-head .muted {
+	font-size: 13px;
+}
+
+.vb-quick-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+/* Findings */
+.vb-groups {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.vb-group-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 6px;
+}
+
+.vb-group-head h3 {
+	font-size: 14.5px;
+	font-weight: 650;
+}
+
+.vb-group-count {
+	font-size: 12px;
+	color: var(--ink-3);
+}
+
+.vb-group-toggle {
+	margin-left: auto;
+}
+
+.vb-findings {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.vb-finding {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: start;
+	gap: 10px;
+	padding: 10px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-md);
+	background: var(--surface-2);
+	cursor: pointer;
+	transition:
+		border-color 0.15s,
+		background 0.15s;
+}
+
+.vb-finding:hover {
+	border-color: var(--line-strong);
+}
+
+.vb-finding.is-checked {
+	border-color: color-mix(in oklab, var(--accent) 55%, var(--line));
+	background: color-mix(in oklab, var(--accent) 7%, var(--surface));
+}
+
+.vb-finding input,
+.vb-toggle input {
+	width: 16px;
+	height: 16px;
+	margin-top: 2px;
+	accent-color: var(--accent);
+}
+
+.vb-finding-body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.vb-finding-title {
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--ink);
+}
+
+.vb-finding-summary {
+	font-size: 12.5px;
+	line-height: 1.45;
+	color: var(--ink-2);
+}
+
+.vb-finding-tags {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+}
+
+.vb-priority {
+	font-size: 11px;
+	font-weight: 650;
+	text-transform: capitalize;
+	color: var(--ink-3);
+}
+
+.vb-priority--high {
+	color: var(--fail);
+}
+
+.vb-priority--medium {
+	color: var(--warn);
+}
+
+/* Prompt setup */
+.vb-fieldset {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.vb-fieldset legend {
+	margin-bottom: 8px;
+	font-size: 12px;
+	font-weight: 650;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--ink-3);
+}
+
+.vb-choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 8px;
+}
+
+.vb-choice {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 10px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-md);
+	background: var(--surface-2);
+	cursor: pointer;
+	transition:
+		border-color 0.15s,
+		background 0.15s;
+}
+
+.vb-choice input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.vb-choice:hover {
+	border-color: var(--line-strong);
+}
+
+.vb-choice.is-checked {
+	border-color: var(--accent);
+	background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+	box-shadow: 0 0 0 1px var(--accent);
+}
+
+.vb-choice:focus-within {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.vb-choice-label {
+	font-size: 13.5px;
+	font-weight: 650;
+	color: var(--ink);
+}
+
+.vb-choice-hint {
+	font-size: 11.5px;
+	line-height: 1.35;
+	color: var(--ink-3);
+}
+
+.vb-toggles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 8px;
+}
+
+.vb-toggle {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 10px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-md);
+	cursor: pointer;
+}
+
+.vb-toggle > span {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.vb-toggle-label {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.vb-toggle-hint {
+	font-size: 11.5px;
+	color: var(--ink-3);
+}
+
+.vb-notes {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	font-size: 12px;
+	font-weight: 650;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--ink-3);
+}
+
+.vb-notes textarea {
+	width: 100%;
+	min-height: 76px;
+	padding: 10px 12px;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-md);
+	background: var(--field);
+	color: var(--ink);
+	font: inherit;
+	font-size: 13.5px;
+	font-weight: 400;
+	letter-spacing: 0;
+	text-transform: none;
+	resize: vertical;
+}
+
+.vb-notes textarea:focus {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+/* Preview */
+.vb-preview {
+	position: sticky;
+	top: 84px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+	max-height: calc(100vh - 100px);
+	padding: 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+	box-shadow: var(--shadow-panel);
+}
+
+.vb-preview-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.vb-preview-head .muted {
+	font-size: 12px;
+}
+
+.vb-preview-actions {
+	display: flex;
+	gap: 6px;
+}
+
+.vb-preview-pre {
+	flex: 1;
+	min-height: 260px;
+	margin: 0;
+	padding: 14px 16px;
+	overflow: auto;
+	border-radius: var(--radius-md);
+	background: #0d1626;
+	color: #dbe4f3;
+	font-size: 12.5px;
+	line-height: 1.6;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.vb-preview-pre:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.vb-preview-tip {
+	font-size: 12px;
+}
+
+@media (max-width: 960px) {
+	.vb-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.vb-preview {
+		position: static;
+		max-height: none;
+	}
+
+	.vb-preview-pre {
+		max-height: 70vh;
+	}
+}
+
+@media (max-width: 520px) {
+	.vb-card,
+	.vb-preview {
+		padding: 16px;
+	}
+
+	.vb-finding {
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	.vb-finding-tags {
+		grid-column: 2;
+		flex-direction: row;
+		align-items: center;
+	}
+}
+
+@media print {
+	.vb-page {
+		display: none;
+	}
+}
