@@ -67,7 +67,8 @@ function ctxFor(
 			spf: 'v=spf1 include:_spf.google.com -all',
 			spfRecords: ['v=spf1 include:_spf.google.com -all'],
 			dmarc: 'v=DMARC1; p=reject; rua=mailto:dmarc@example.com',
-			mx: ['mx.example.com']
+			mx: ['mx.example.com'],
+			caa: ['0 issue "letsencrypt.org"']
 		},
 		securityTxt: {
 			url: `${url}.well-known/security.txt`,
@@ -339,5 +340,69 @@ describe('security.txt and cookies', () => {
 		const result = find(ctx, 'cookies')
 		expect(result.status).toBe('warn')
 		expect(result.summary).toMatch(/SameSite=None/)
+	})
+})
+
+describe('additional security checks', () => {
+	it('fails form-security when a form submits over http:// or password is on HTTP', () => {
+		const httpForm = find(
+			ctxFor('<form action="http://shop.example.com/login"></form>'),
+			'form-security'
+		)
+		expect(httpForm.status).toBe('fail')
+
+		const httpPass = find(
+			ctxFor('<form><input type="password" /></form>', {}, {}, 'http://shop.example.com/'),
+			'form-security'
+		)
+		expect(httpPass.status).toBe('fail')
+	})
+
+	it('warns on external target="_blank" links missing rel="noopener"', () => {
+		const res = find(
+			ctxFor('<a href="https://other.example.net/page" target="_blank">External</a>'),
+			'tabnabbing'
+		)
+		expect(res.status).toBe('warn')
+
+		const safe = find(
+			ctxFor('<a href="https://other.example.net/page" target="_blank" rel="noopener">Safe</a>'),
+			'tabnabbing'
+		)
+		expect(safe.status).toBe('pass')
+	})
+
+	it('flags wildcard CORS paired with credentials and wildcard CORS on HTML', () => {
+		const critical = find(
+			ctxFor(PAGE, {
+				...STRONG_HEADERS,
+				'access-control-allow-origin': '*',
+				'access-control-allow-credentials': 'true'
+			}),
+			'cors-policy'
+		)
+		expect(critical.status).toBe('fail')
+
+		const warn = find(
+			ctxFor(PAGE, { ...STRONG_HEADERS, 'access-control-allow-origin': '*' }),
+			'cors-policy'
+		)
+		expect(warn.status).toBe('warn')
+	})
+
+	it('warns on public sourceMappingURL or directory listing', () => {
+		const mapWarn = find(
+			ctxFor('<script>/*//# sourceMappingURL=app.js.map*/</script>'),
+			'exposed-artifacts'
+		)
+		expect(mapWarn.status).toBe('warn')
+	})
+
+	it('warns when DNS CAA records are missing', () => {
+		const res = find(
+			ctxFor(PAGE, STRONG_HEADERS, { dns: { ip: '93.184.216.34', mx: [], caa: [] } }),
+			'dns-caa'
+		)
+		expect(res.status).toBe('warn')
 	})
 })

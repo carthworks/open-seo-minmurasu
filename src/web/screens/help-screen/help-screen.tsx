@@ -245,7 +245,7 @@ const FAQS: HelpFaqItem[] = [
 	{
 		question: 'What is the difference between "New audit" and "SEO & Keywords"?',
 		answer:
-			'"New audit" performs a deep 90-check diagnostic on a single URL across 12 weighted areas (including Performance, Security, Accessibility, Trust & E-E-A-T, Analytics & Tracking, and CRO & Lead Capture). "SEO & Keywords" crawls multiple pages (10–50) across a whole website to extract target keywords, search intent, competitor gaps, and page-by-page revised meta recommendations for client proposals.'
+			'"New audit" performs a deep 95-check diagnostic on a single URL across 12 weighted areas (including Performance, Security, Accessibility, Trust & E-E-A-T, Analytics & Tracking, and CRO & Lead Capture). "SEO & Keywords" crawls multiple pages (10–50) across a whole website to extract target keywords, search intent, competitor gaps, and page-by-page revised meta recommendations for client proposals.'
 	},
 	{
 		question: 'Are timed-out or bot-blocked links marked as broken?',

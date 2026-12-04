@@ -1012,6 +1012,208 @@ function serverInfoCheck(ctx: AuditContext): CheckResult {
 	})
 }
 
+function formSecurityCheck(ctx: AuditContext): CheckResult {
+	const base = {
+		id: 'form-security',
+		title: 'Form & password transport security',
+		weight: 1,
+		priority: 'high' as const
+	}
+	const isHttps = ctx.finalUrl.protocol === 'https:'
+	const hasPassword = ctx.$('input[type="password" i]').length > 0
+	const insecureActions: string[] = []
+
+	ctx.$('form[action]').each((_, el) => {
+		const action = (ctx.$(el).attr('action') || '').trim()
+		if (/^http:\/\//i.test(action)) insecureActions.push(action)
+	})
+
+	if (hasPassword && !isHttps) {
+		return check({
+			...base,
+			status: 'fail',
+			summary: 'A password input is served over unencrypted HTTP.',
+			recommendation:
+				'Serve all login, signup, and form pages over HTTPS so credentials and personal data cannot be intercepted.'
+		})
+	}
+
+	if (insecureActions.length > 0) {
+		return check({
+			...base,
+			status: 'fail',
+			summary: `${insecureActions.length} form(s) submit data to an unencrypted http:// URL.`,
+			recommendation:
+				'Change every <form action="http://..."> target to https:// so form submissions stay encrypted in transit.',
+			details: [listDetail(insecureActions)]
+		})
+	}
+
+	return check({
+		...base,
+		status: 'pass',
+		summary: 'No forms submit over plain HTTP and no password fields appear on insecure pages.'
+	})
+}
+
+function tabnabbingCheck(ctx: AuditContext): CheckResult {
+	const base = {
+		id: 'tabnabbing',
+		title: 'External target="_blank" link hygiene',
+		weight: 0.5,
+		priority: 'low' as const
+	}
+	const host = ctx.finalUrl.hostname.replace(/^www\./i, '').toLowerCase()
+	const unsafe: string[] = []
+
+	ctx.$('a[target="_blank" i][href]').each((_, el) => {
+		const href = (ctx.$(el).attr('href') || '').trim()
+		if (!href || href.startsWith('#') || href.startsWith('/')) return
+		try {
+			const targetHost = new URL(href, ctx.finalUrl).hostname.replace(/^www\./i, '').toLowerCase()
+			if (targetHost === host) return
+			const rel = (ctx.$(el).attr('rel') || '').toLowerCase().split(/\s+/)
+			if (!rel.includes('noopener') && !rel.includes('noreferrer')) {
+				unsafe.push(href)
+			}
+		} catch {
+			// ignore malformed URLs
+		}
+	})
+
+	if (unsafe.length > 0) {
+		return check({
+			...base,
+			status: 'warn',
+			summary: `${unsafe.length} external target="_blank" link(s) are missing rel="noopener".`,
+			recommendation:
+				'Add rel="noopener noreferrer" to external links with target="_blank" to prevent reverse tabnabbing and referrer leakage.',
+			details: [listDetail(unsafe)]
+		})
+	}
+
+	return check({
+		...base,
+		status: 'pass',
+		summary: 'External target="_blank" links include rel="noopener" (or none are present).'
+	})
+}
+
+function corsAndIsolationCheck(ctx: AuditContext): CheckResult {
+	const base = {
+		id: 'cors-policy',
+		title: 'CORS & cross-origin isolation',
+		weight: 1,
+		priority: 'medium' as const
+	}
+	const acao = ctx.page.headers.get('access-control-allow-origin')?.trim()
+	const acac = ctx.page.headers.get('access-control-allow-credentials')?.trim().toLowerCase()
+	const coop = ctx.page.headers.get('cross-origin-opener-policy')?.trim()
+	const corp = ctx.page.headers.get('cross-origin-resource-policy')?.trim()
+
+	if (acao === '*' && acac === 'true') {
+		return check({
+			...base,
+			status: 'fail',
+			summary: 'Access-Control-Allow-Origin: * is paired with Access-Control-Allow-Credentials: true.',
+			recommendation:
+				'Never combine wildcard CORS with credentials. Restrict Access-Control-Allow-Origin to explicit trusted domains.'
+		})
+	}
+
+	if (acao === '*') {
+		return check({
+			...base,
+			status: 'warn',
+			summary: 'The HTML document sends Access-Control-Allow-Origin: *, allowing any origin to read responses.',
+			recommendation:
+				'Remove wildcard CORS from HTML pages unless intentionally public, and set Cross-Origin-Opener-Policy: same-origin.'
+		})
+	}
+
+	if (coop || corp) {
+		return check({
+			...base,
+			status: 'pass',
+			summary: 'Cross-origin isolation headers are configured without wildcard CORS exposure.',
+			details: [
+				{
+					kind: 'kv',
+					items: [
+						['Cross-Origin-Opener-Policy', coop || 'Not set'],
+						['Cross-Origin-Resource-Policy', corp || 'Not set']
+					]
+				}
+			]
+		})
+	}
+
+	return check({
+		...base,
+		status: 'pass',
+		summary: 'No permissive CORS headers exposed on the page; consider adding Cross-Origin-Opener-Policy: same-origin.'
+	})
+}
+
+function exposedArtifactsCheck(ctx: AuditContext): CheckResult {
+	const base = {
+		id: 'exposed-artifacts',
+		title: 'Source maps & directory exposure',
+		weight: 0.5,
+		priority: 'medium' as const
+	}
+	const findings: string[] = []
+	if (/\/\/[@#]\s*sourceMappingURL\s*=\s*\S+\.map/i.test(ctx.html)) {
+		findings.push('HTML references a public .map source map (sourceMappingURL).')
+	}
+	if (/<title>\s*Index of \//i.test(ctx.html)) {
+		findings.push('Page title indicates an open web server directory listing ("Index of /").')
+	}
+
+	if (findings.length > 0) {
+		return check({
+			...base,
+			status: 'warn',
+			summary: findings[0],
+			recommendation:
+				'Disable public .map source maps in production builds and turn off web server directory indexing (Options -Indexes / autoindex off).',
+			details: [listDetail(findings)]
+		})
+	}
+
+	return check({
+		...base,
+		status: 'pass',
+		summary: 'No public sourceMappingURL references or directory listings detected in the HTML.'
+	})
+}
+
+function dnsCaaCheck(ctx: AuditContext): CheckResult {
+	const base = {
+		id: 'dns-caa',
+		title: 'DNS CAA (Certificate Authority Authorization)',
+		weight: 0.5,
+		priority: 'low' as const
+	}
+	const caa = ctx.dns?.caa ?? []
+	if (caa.length > 0) {
+		return check({
+			...base,
+			status: 'pass',
+			summary: `${caa.length} DNS CAA record(s) restrict which Certificate Authorities may issue SSL certs.`,
+			details: [listDetail(caa)]
+		})
+	}
+
+	return check({
+		...base,
+		status: 'warn',
+		summary: 'No DNS CAA record is published for this domain.',
+		recommendation:
+			'Add a DNS CAA record (for example: 0 issue "letsencrypt.org") so unauthorized Certificate Authorities cannot issue SSL certificates for your domain.'
+	})
+}
+
 export function securityChecks(ctx: AuditContext): CheckResult[] {
 	return [
 		httpsCheck(ctx),
@@ -1021,10 +1223,15 @@ export function securityChecks(ctx: AuditContext): CheckResult[] {
 		hstsCheck(ctx),
 		cspCheck(ctx),
 		headersCheck(ctx),
+		formSecurityCheck(ctx),
+		tabnabbingCheck(ctx),
+		corsAndIsolationCheck(ctx),
+		exposedArtifactsCheck(ctx),
 		librariesCheck(ctx),
 		subresourceIntegrityCheck(ctx),
 		cookiesCheck(ctx),
 		emailAuthCheck(ctx),
+		dnsCaaCheck(ctx),
 		securityTxtCheck(ctx),
 		serverSignatureCheck(ctx),
 		serverInfoCheck(ctx)

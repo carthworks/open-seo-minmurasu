@@ -41,7 +41,7 @@ const HomeScreen = (props: HomeScreenProps) => {
 						lead capture.
 					</p>
 					<div className="home-hero-pills">
-						<span className="chip">12 Areas · 90 Checks</span>
+						<span className="chip">12 Areas · 95 Checks</span>
 						<span className="chip">Branded PDF Export</span>
 						<span className="chip">AI &amp; CRO Ready</span>
 					</div>

@@ -4,7 +4,7 @@
 
 # OpenSEO · MIN MURASU Edition
 
-An open-source, full-stack SEO audit and digital marketing platform powered by **MIN MURASU** and OpenSEO. Enter any website URL to receive an in-depth, graded report (**A+** to **F**) across **12 critical audit categories** with **90 automated checks**, actionable prioritized recommendations, live SEO utilities, and white-labeled PDF export capabilities.
+An open-source, full-stack SEO audit and digital marketing platform powered by **MIN MURASU** and OpenSEO. Enter any website URL to receive an in-depth, graded report (**A+** to **F**) across **12 critical audit categories** with **95 automated checks**, actionable prioritized recommendations, live SEO utilities, and white-labeled PDF export capabilities.
 
 > **Turn Digital Attention Into Business Growth**  
 > Comprehensive Technical SEO, Local Search Dominance, Speed Optimization, and AI Answer Engine Readiness.
@@ -30,7 +30,7 @@ An open-source, full-stack SEO audit and digital marketing platform powered by *
 - **🔍 Website SEO & Keyword Audit Tool (10-Area Client Proposal Service)**: A specialized agency service module built for auditing prospective clients' websites. Accepts any website URL, crawls multiple pages, and extracts target keywords, search intent, heading hierarchy, technical compliance, competitor gaps, and turnkey revised titles and meta descriptions across 10 dedicated audit categories.
 - **🔗 Link Intelligence Module**: Deep link discovery, categorization, and analysis directly on the homepage. Discovers all internal links, outbound external links, and genuine backlinks with summary cards, issue detection, interactive paginated data tables, search, filters, and CSV export.
 - **✨ VibeCode Prompt Generator**: Instant AI prompt generator that packages all failed checks, warnings, and low-priority fixes into a clean markdown prompt ready to feed directly into **Cursor, Claude Code, Lovable, v0, Antigravity**, or any AI coding assistant to auto-remediate your codebase.
-- **Comprehensive 12-Area Audits**: 90 automated diagnostic checks evaluated in seconds, weighted into one unified grade.
+- **Comprehensive 12-Area Audits**: 95 automated diagnostic checks evaluated in seconds, weighted into one unified grade.
 - **📊 Analytics & Tracking Scanner (`/analytics`)**: Detects GA4, Universal Analytics (deprecated), Google Tag Manager, Meta Pixel (Facebook), Google Ads, Microsoft Clarity, Hotjar, TikTok, LinkedIn, Pinterest, X, Plausible, Fathom, Matomo, PostHog, Mixpanel, HubSpot, and CMP/Consent Mode signals with IDs, status, and implementation summaries.
 - **🎯 CRO & Lead Capture Scanner (`/cro`)**: Evaluates action-oriented CTAs, lead capture forms and field friction, click-to-call (`tel:`) & WhatsApp links, live chat widgets, and social proof (`Review` / `AggregateRating` schema, testimonials).
 - **Actionable Prioritized Fixes**: Every issue is categorized by severity (`High`, `Medium`, `Low`) with step-by-step instructions and code snippets.
@@ -137,7 +137,7 @@ Each area is scored individually and weighted into an overall grade from **A+** 
 | **On-page SEO** | **22%** | Titles, meta descriptions, Google search preview, `<h1>` consistency, content volume, keyword density, image `alt` tags, canonical tags, indexability, XML sitemaps, language declarations. |
 | **Performance** | **13%** | Core Web Vitals (Google PageSpeed Insights), TTFB server response time, download speeds, total page weight, asset compression (Brotli/Gzip), render-blocking files, image dimensions, lazy loading, DOM node depth. |
 | **Usability** | **9%** | Responsive mobile viewports, mobile and desktop screenshots, font legibility, touch target sizing, favicon coverage, Apple touch icons, web app manifest (`manifest.json`), theme colors, deprecated HTML. |
-| **Security** | **9%** | Full HTTPS enforcement, HTTP-to-HTTPS redirects, SSL certificate validity and expiration dates, mixed content detection, HSTS headers, security headers (CSP, X-Frame-Options, nosniff), SPF and DMARC email authentication records. |
+| **Security** | **9%** | Full HTTPS enforcement, HTTP-to-HTTPS redirects, SSL certificate validity, mixed content, HSTS, CSP, security headers, form/password transport, `target="_blank"` tabnabbing, CORS/isolation, source map exposure, SPF/DMARC, and DNS CAA records. |
 | **Links** | **9%** | Live broken link detection (internal and external), link text quality, anchor text descriptiveness, nofollow vs dofollow distribution, redirect chains. |
 | **Social** | **7%** | Open Graph meta tags (`og:title`, `og:description`, `og:image`), share image validation (resolution, aspect ratio, file size), Twitter/X Card markup, verified social media profiles. |
 | **AI search** | **6%** | AI search and training crawler access in `robots.txt` (`GPTBot`, `Claude-SearchBot`, `PerplexityBot`), server-rendered content without JavaScript, semantic HTML markup, `/llms.txt` discovery. |
@@ -154,7 +154,7 @@ Each area is scored individually and weighted into an overall grade from **A+** 
 The sidebar navigation provides quick access to all platform capabilities:
 
 - **Audit**:
-  - `New audit` (`/`) — Grade any URL across 12 areas and 90 checks.
+  - `New audit` (`/`) — Grade any URL across 12 areas and 95 checks.
   - `SEO & Keywords` (`/keyword-audit`) — Multi-page client keyword & proposal audit.
   - `Analytics & Tracking` (`/analytics`) — Scan installed analytics, tag managers, pixels, and consent signals.
   - `CRO & Lead Capture` (`/cro`) — Audit CTAs, lead form friction, WhatsApp/chat, and social proof.

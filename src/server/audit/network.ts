@@ -24,6 +24,7 @@ export interface DnsInfo {
 	spfRecords?: string[]
 	dmarc?: string
 	mx: string[]
+	caa?: string[]
 }
 
 /** One TLS handshake tells us about the certificate and whether HTTP/2 is offered. */
@@ -127,15 +128,25 @@ async function mxRecords(name: string): Promise<string[]> {
 /** The site's IP addresses and the email records (SPF, DMARC, MX) of its root domain. */
 export async function inspectDns(hostname: string): Promise<DnsInfo> {
 	const root = hostname.replace(/^www\./i, '')
-	const [v4, v6, rootTxt, dmarcTxt, mx] = await Promise.all([
+	const [v4, v6, rootTxt, dmarcTxt, mx, caaRows] = await Promise.all([
 		dns.resolve4(hostname).catch(() => [] as string[]),
 		dns.resolve6(hostname).catch(() => [] as string[]),
 		txtRecords(root),
 		txtRecords(`_dmarc.${root}`),
-		mxRecords(root)
+		mxRecords(root),
+		dns.resolveCaa(root).catch(() => [])
 	])
 
 	const spfRecords = rootTxt.filter((t) => /^v=spf1(\s|$)/i.test(t))
+	const caa = caaRows
+		.map((r) => {
+			if (r.issue) return `${r.critical ?? 0} issue "${r.issue}"`
+			if (r.issuewild) return `${r.critical ?? 0} issuewild "${r.issuewild}"`
+			if (r.iodef) return `${r.critical ?? 0} iodef "${r.iodef}"`
+
+			return ''
+		})
+		.filter(Boolean)
 
 	return {
 		ip: v4.find((ip) => !isPrivateIp(ip)) || v4[0],
@@ -143,6 +154,7 @@ export async function inspectDns(hostname: string): Promise<DnsInfo> {
 		spf: spfRecords[0],
 		spfRecords,
 		dmarc: dmarcTxt.find((t) => /^v=DMARC1/i.test(t)),
-		mx
+		mx,
+		caa
 	}
 }
